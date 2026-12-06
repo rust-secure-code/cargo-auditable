@@ -32,3 +32,13 @@ case "$1" in
    *)                        exec "$REAL_CARGO"              auditable "$@" ;;
 esac
 ```
+
+### Nested Cargo invocations
+
+This wrapper only intercepts calls that look up `cargo` on `PATH`. Build
+scripts and Cargo subcommands may instead call the executable named by
+[`CARGO`](https://doc.rust-lang.org/cargo/reference/environment-variables.html).
+If that variable points to the real Cargo binary, those calls bypass the
+wrapper and do not get `auditable` automatically. If you control such a
+caller and want its nested build to include auditable metadata, invoke
+`"$CARGO" auditable build` explicitly.
