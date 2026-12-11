@@ -345,15 +345,23 @@ fn test_bin_and_lib_in_one_crate_inner(sbom: bool) {
 
 #[test]
 fn test_build_script() {
-    test_build_script_inner(false);
-    test_build_script_inner(true);
+    test_build_script_inner(&[], &[], false);
+    test_build_script_inner(&[], &[], true);
+    test_build_script_inner(
+        &["--target=wasm32-unknown-unknown"],
+        &[(
+            "CARGO_ENCODED_RUSTFLAGS",
+            OsStr::new("-Clinker=rust-lld\x1f-Clinker-flavor=wasm-ld"),
+        )],
+        false,
+    );
 }
-fn test_build_script_inner(sbom: bool) {
+fn test_build_script_inner(args: &[&str], env: &[(&str, &OsStr)], sbom: bool) {
     // Path to workspace fixture Cargo.toml. See that file for overview of workspace members and their dependencies.
     let workspace_cargo_toml = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("tests/fixtures/crate_with_build_script/Cargo.toml");
 
-    let bins = run_cargo_auditable(workspace_cargo_toml, &[], &[], sbom);
+    let bins = run_cargo_auditable(workspace_cargo_toml, args, env, sbom);
     eprintln!("Test fixture binary map: {bins:?}");
 
     // crate_with_build_script should only depend on itself
