@@ -71,6 +71,18 @@ fn rustc_command_with_audit_data(rustc_path: &OsStr) -> Option<Command> {
     if !should_embed_audit_data(&args) {
         return None;
     }
+    // Build scripts are host tools. When cross-compiling, querying metadata for
+    // the host can pick up rustflags intended only for the target.
+    // Cargo names build scripts `build_script_*` and sets CARGO_BIN_NAME for
+    // ordinary binaries and executable examples, but not for build scripts.
+    if args
+        .crate_name
+        .as_deref()
+        .is_some_and(|name| name.starts_with("build_script_"))
+        && env::var_os("CARGO_BIN_NAME").is_none()
+    {
+        return None;
+    }
     // Get the audit data to embed
     let target_triple = args
         .target
